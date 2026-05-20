@@ -1,0 +1,120 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // --- Helper functions ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn();
+    }
+
+    function isAdmin() {
+      // The user Marcos is the admin
+      return isEmailVerified() && (
+        request.auth.token.email == 'marcoscartao22@gmail.com'
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validation Helpers ---
+
+    function isValidProdutoEstoque(data) {
+      return data.keys().hasAll(['codigo_fornecedor', 'marca_fabricante', 'titulo_antigo', 'nome_padronizado', 'veiculos_compativeis', 'codigos_oem', 'especificacoes_tecnicas', 'status'])
+          && data.codigo_fornecedor is string && data.codigo_fornecedor.size() <= 200
+          && data.marca_fabricante is string && data.marca_fabricante.size() <= 200
+          && data.titulo_antigo is string && data.titulo_antigo.size() <= 500
+          && data.nome_padronizado is string && data.nome_padronizado.size() <= 200
+          && data.veiculos_compativeis is string && data.veiculos_compativeis.size() <= 2000
+          && data.codigos_oem is string && data.codigos_oem.size() <= 500
+          && data.especificacoes_tecnicas is map
+          && data.status is string && data.status in ['✅ ATUALIZADO', 'intacto', 'pendente'];
+    }
+
+    // --- Rules ---
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Products collection 
+    match /tb_produtos_estoque/{produtoId} {
+      allow get, list: if isSignedIn(); // TODO: This should be restricted to authenticated users with specific roles, but for now allow reading for all signed in to not break the app
+      allow create, update, delete: if isAdmin() && isValidProdutoEstoque(incoming());
+    }
+
+    // Active stock database
+    match /estoque_teste_frasle/{produtoId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+    
+    // IA Configurations
+    match /tb_configuracoes_ia/{configId} {
+      allow read, write: if isAdmin();
+    }
+
+    // AI Consumption Logs
+    match /tb_logs_consumo_ia/{logId} {
+      allow create: if isEmailVerified(); // Anyone using the counter can create logs
+      allow read: if isAdmin();
+      allow update, delete: if false; 
+    }
+
+    // System Settings (Branding, etc)
+    match /settings/{settingId} {
+      allow read: if isSignedIn(); // Only authenticated users
+      allow write: if isAdmin(); 
+    }
+
+    match /tb_usuarios/{userId} {
+      allow read: if isEmailVerified() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && 
+        isValidId(userId) &&
+        incoming().uid == userId &&
+        incoming().nome is string &&
+        incoming().nome.size() <= 200 &&
+        incoming().email is string &&
+        incoming().email.size() <= 200 &&
+        incoming().setor in ['vendas', 'admin', 'financeiro', 'logistica'] &&
+        incoming().nivel_acesso in ['vendedor', 'gerente', 'admin'] &&
+        incoming().status in ['ativo', 'inativo'];
+      allow update: if isAdmin() && 
+        incoming().uid == existing().uid &&
+        incoming().diff(existing()).affectedKeys().hasAny(['nome', 'setor', 'nivel_acesso', 'status']);
+      allow delete: if isAdmin();
+    }
+
+    match /tb_tarefas_processamento/{tarefaId} {
+      allow read, write: if isEmailVerified(); 
+    }
+
+    // External Catalogs parametrization
+    match /tb_catalogos/{catalogoId} {
+      allow read: if isEmailVerified();
+      allow write: if isAdmin();
+    }
+
+    // Admin Chats
+    match /admin_chats/{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

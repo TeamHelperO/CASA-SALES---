@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="50" viewBox="0 0 160 50">
+  <rect width="160" height="50" fill="transparent"/>
+  <path d="M 20 25 A 10 10 0 0 0 40 25 A 10 10 0 0 0 20 25" fill="none" stroke="#FF6B00" stroke-width="4"/>
+  <path d="M 30 15 L 30 5 L 45 5 L 45 15" fill="none" stroke="#FF6B00" stroke-width="4"/>
+  <text x="55" y="30" font-family="sans-serif" font-weight="bold" font-size="16" fill="#FFFFFF">CASA SALES</text>
+  <text x="55" y="45" font-family="sans-serif" font-size="10" fill="#AAAAAA" letter-spacing="1">PEÇAS AUTO</text>
+</svg>

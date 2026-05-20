@@ -1,0 +1,126 @@
+{
+  "entities": {
+    "ProdutoEstoque": {
+      "title": "Produto de Estoque",
+      "description": "Dados padronizados de peças de estoque enriquecidos com IA",
+      "type": "object",
+      "properties": {
+        "codigo_fornecedor": { "type": "string" },
+        "marca_fabricante": { "type": "string" },
+        "quantidade_estoque": { "type": ["string", "null"] },
+        "valor_peca": { "type": ["string", "null"] },
+        "titulo_antigo": { "type": "string" },
+        "nome_padronizado": { "type": "string" },
+        "veiculos_compativeis": { "type": "string" },
+        "codigos_oem": { "type": "string" },
+        "especificacoes_tecnicas": {
+          "type": "object",
+          "properties": {
+            "lado": { "type": "string" },
+            "posicao": { "type": "string" },
+            "material": { "type": "string" },
+            "peso": { "type": "string" }
+          },
+          "required": ["lado", "posicao", "material", "peso"]
+        },
+        "auditoria": {
+          "type": "object",
+          "properties": {
+            "alerta_critico": { "type": "boolean" },
+            "motivo_inconsistencia": { "type": ["string", "null"] },
+            "orientacao_analise": { "type": ["string", "null"] }
+          },
+          "required": ["alerta_critico"]
+        },
+        "status": { "type": "string", "enum": ["✅ ATUALIZADO", "intacto", "pendente"] },
+        "origem": {
+          "type": "object",
+          "properties": {
+            "nome": { "type": ["string", "null"] },
+            "url": { "type": ["string", "null"] }
+          }
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["codigo_fornecedor", "marca_fabricante", "titulo_antigo", "nome_padronizado", "veiculos_compativeis", "codigos_oem", "especificacoes_tecnicas", "status"]
+    },
+    "ConfigIA": {
+      "title": "Configuração da IA (BYOK)",
+      "description": "Configurações de chaves de API",
+      "type": "object",
+      "properties": {
+        "provedor_ativo": { "type": "string", "enum": ["gemini", "openai"] },
+        "api_key_gemini": { "type": "string" },
+        "api_key_openai": { "type": "string" },
+        "model": { "type": "string" },
+        "temperature": { "type": "number" },
+        "topK": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["provedor_ativo"]
+    },
+    "LogConsumoIA": {
+      "title": "Log de Consumo de IA",
+      "description": "Log de tokens consumidos pelas requisições",
+      "type": "object",
+      "properties": {
+        "data": { "type": "string", "format": "date-time" },
+        "operacao": { "type": "string", "enum": ["balcao", "lote"] },
+        "promptTokenCount": { "type": "number" },
+        "candidatesTokenCount": { "type": "number" },
+        "totalTokenCount": { "type": "number" }
+      },
+      "required": ["data", "operacao", "promptTokenCount", "candidatesTokenCount", "totalTokenCount"]
+    },
+    "Usuario": {
+      "title": "Usuário",
+      "description": "Funcionários e Colaboradores da Casa Sales",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "nome": { "type": "string" },
+        "email": { "type": "string" },
+        "setor": { "type": "string", "enum": ["vendas", "admin", "financeiro", "logistica"] },
+        "nivel_acesso": { "type": "string", "enum": ["vendedor", "gerente", "admin"] },
+        "status": { "type": "string", "enum": ["ativo", "inativo"] }
+      },
+      "required": ["uid", "nome", "email", "setor", "nivel_acesso", "status"]
+    },
+    "Catalogo": {
+      "title": "Catálogo Parametrizado",
+      "description": "Configuração de busca para catálogos de fabricantes",
+      "type": "object",
+      "properties": {
+        "nome": { "type": "string" },
+        "status": { "type": "string", "enum": ["ativo", "inativo"] },
+        "url_base": { "type": "string" },
+        "metodo_busca": { "type": "string", "enum": ["inserir_codigo_url", "preencher_input_texto"] },
+        "seletor_html_resultado": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nome", "status", "url_base", "metodo_busca", "seletor_html_resultado"]
+    }
+  },
+  "firestore": {
+    "/estoque_teste_frasle": {
+      "schema": "ProdutoEstoque",
+      "description": "Lista de produtos no estoque local com inteligência aplicada"
+    },
+    "/tb_configuracoes_ia": {
+      "schema": "ConfigIA",
+      "description": "Configurações das chaves de API da IA"
+    },
+    "/tb_logs_consumo_ia": {
+      "schema": "LogConsumoIA",
+      "description": "Logs de tokens consumidos"
+    },
+    "/tb_usuarios": {
+      "schema": "Usuario",
+      "description": "Tabela de usuários cadastrados no sistema"
+    },
+    "/tb_catalogos": {
+      "schema": "Catalogo",
+      "description": "Configurações de busca automatizada em catálogos externos"
+    }
+  }
+}

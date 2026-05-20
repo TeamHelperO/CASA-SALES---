@@ -1,0 +1,46 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme {
+  --color-brand-bg: #0b0e14;
+  --color-brand-panel: #161b22;
+  --color-brand-accent: #ff6b00;
+  --color-brand-success: #00e676;
+  --color-brand-error: #ff3d00;
+  --color-brand-border: #30363d;
+  
+  --color-text-primary: #f0f6fc;
+  --color-text-dim: #8b949e;
+
+  --color-brand-red: #D32F2F;
+  --color-brand-yellow: #FBC02D;
+  --color-brand-dark: #1A1A1A;
+  
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+
+  @keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.3; }
+    100% { opacity: 1; }
+  }
+  --animate-status-pulse: pulse 2s infinite;
+}
+
+@layer base {
+  body {
+    @apply text-text-primary bg-brand-bg;
+  }
+}
+
+.casa-sales-gradient {
+  background: linear-gradient(135deg, #000 0%, var(--color-brand-bg) 100%);
+}
+
+.code-glow-accent {
+  text-shadow: 0 0 15px rgba(255, 107, 0, 0.3);
+}
+
+.code-glow-success {
+  text-shadow: 0 0 15px rgba(0, 230, 118, 0.3);
+}
